@@ -1,4 +1,11 @@
-# WebClone
+# Sclone
+
+> Nama tampil aplikasi: **Sclone** (sejak v0.2.0). Package tetap
+> `com.arbdevai.webclone` dan repo tetap `arbdevai/webclone` untuk
+> sekarang, supaya update menimpa versi sebelumnya dan data
+> slot/profil tidak hilang. Rename total (package/repo) belum
+> dilakukan; itu bisa dilakukan terpisah, dengan konsekuensi
+> terinstall sebagai aplikasi baru.
 
 Multi-akun web yang **beneran terisolasi** — bukan cookie-swap.
 
@@ -35,6 +42,30 @@ Batasan lain:
   oleh profil baru yang memakai slot itu.
 - `setDataDirectorySuffix` butuh API 28+, jadi minSdk 28.
 
+## Navigasi & login (Part 2a, v0.2.0)
+
+- Navigasi `http`/`https` **selalu tetap di dalam WebView slot ini**,
+  host apa pun — termasuk domain login seperti `accounts.google.com`
+  dan `auth.openai.com`. Session login jadi tersimpan di profil slot
+  itu sendiri, bukan nyangkut di browser/aplikasi luar.
+- Link scheme aplikasi (`intent://`, `youtube://`, `instagram://`,
+  `market://`, …) **tidak pernah membuka aplikasi terinstall**.
+  `intent://` diurai: `S.browser_fallback_url` (atau scheme `https`
+  di fragment-nya) dimuat di WebView; sisanya diblokir dengan Toast.
+  Buka di browser luar hanya lewat tombol **Browser** (aksi eksplisit).
+- User-agent diturunkan dari UA bawaan WebView HP, penanda `; wv`
+  dibuang supaya login Google tidak ditolak sebagai WebView tertanam.
+  Cookie pihak ketiga diaktifkan **per slot** (tiap proses punya
+  direktori datanya sendiri — bukan cookie-swap; aplikasi tetap tidak
+  membaca/menyalin cookie antar profil). Popup OAuth
+  (`window.open`) dibuka sebagai popup WebView di proses slot yang sama.
+
+Batas jujur: sebagian alur OAuth pihak ketiga **masih bisa ditolak
+Google** walau user-agent sudah dibersihkan, tergantung layanan dan
+kebijakan Google saat itu. Jadi login Google tidak dijamin berhasil
+di semua layanan — yang dijamin: navigasinya tidak lagi bocor keluar
+slot, dan session yang berhasil login tersimpan terisolasi per profil.
+
 ## Build
 
 Build hanya lewat GitHub Actions (`.github/workflows/build.yml`):
@@ -43,7 +74,9 @@ artifact. Tidak ada build lokal.
 
 ## Part berikutnya (rencana)
 
-- Part 2: polish UI (ikon layanan, favorit, pencarian), backup profil
-  terenkripsi (bukan cookie mentah), hapus slot yang lebih kuat.
+- Part 2a (selesai, v0.2.0): fix navigasi tetap di slot + login Google
+  (lihat di atas).
+- Part 2b: rombak UI/UX (ikon layanan, favorit, pencarian), backup
+  profil terenkripsi (bukan cookie mentah), hapus slot yang lebih kuat.
 - Part 3: slot tambahan di atas 20, WebView per-profil user-agent
   (opsional), mode desktop per profil.
